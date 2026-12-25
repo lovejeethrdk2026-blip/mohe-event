@@ -116,7 +116,7 @@ export const DEFAULT_SETTINGS = {
 
 export const DEFAULT_COLLECTIONS = {
   socials: [
-    { platform: 'instagram', url: '' },
+    { platform: 'instagram', url: 'https://www.instagram.com/mohe.events?knvt=djdzZm9qYm5rbHph' },
     { platform: 'facebook', url: '' },
     { platform: 'youtube', url: '' },
     { platform: 'whatsapp', url: 'https://wa.me/919079241499' },
