@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/brand/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/brand/logo-loader.webp" type="image/webp" fetchpriority="high" />
+    <!-- Between the seo markers: filled with the current content by frontend/seo-plugin.js
+         (dev and build) and by the backend when it serves the site (backend/src/lib/seo-page.js). -->
+    <!--seo:head-->
+    <title>Mohe Events | Luxury Wedding &amp; Event Management, Jodhpur</title>
+    <meta name="description" content="Mohe Events — We Design Memories. Luxury wedding planning, decor, and event management in Jodhpur, Rajasthan. A unit of New Gehlot Tent Palace (NGTP)." />
+    <!--/seo:head-->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-ink text-ivory">
+    <!-- Shown until the site's JavaScript has loaded; the intro animation then takes over. -->
+    <div id="boot-splash" aria-hidden="true">
+      <img src="/brand/logo-loader.webp" alt="" width="720" height="587" />
+    </div>
+    <style>
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 300; background: #0a0a0a;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #boot-splash img {
+        width: min(18rem, 64vw); height: auto;
+        animation: boot-in 0.9s ease-out both;
+      }
+      @keyframes boot-in { from { opacity: 0 } to { opacity: 1 } }
+      @media (prefers-reduced-motion: reduce) { #boot-splash img { animation: none } }
+
+      /* Plain version of the page inside #root, for search engines and browsers without
+         JavaScript. The React app replaces it as soon as it starts. */
+      .seo-page { max-width: 64rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; font-family: Montserrat, sans-serif; line-height: 1.7; color: #e8d5a8; }
+      .seo-page h1, .seo-page h2, .seo-page h3 { font-family: 'Playfair Display', serif; color: #fbf8f2; line-height: 1.2; margin: 1.5em 0 0.5em; }
+      .seo-page h1 { font-size: 2.5rem; } .seo-page h2 { font-size: 1.75rem; } .seo-page h3 { font-size: 1.15rem; }
+      .seo-page a { color: #d4af37; }
+      .seo-page header img { height: 3rem; width: auto; }
+      .seo-page nav ul, .seo-page footer ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; }
+      .seo-page img { max-width: 100%; height: auto; }
+      .seo-page .seo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; list-style: none; padding: 0; }
+      .seo-page .seo-eyebrow { color: #d4af37; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.75rem; margin-top: 3rem; }
+      .seo-page blockquote { font-style: italic; border-left: 2px solid #d4af37; margin: 1rem 0; padding-left: 1rem; }
+    </style>
+    <noscript><style>#boot-splash { display: none; }</style></noscript>
+    <div id="root"><!--seo:body--><!--/seo:body--></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
