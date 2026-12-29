@@ -1,84 +1,91 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, useInView } from 'framer-motion'
+import { useInView, useReducedMotion } from 'framer-motion'
 import { HiStar } from 'react-icons/hi'
-import SectionHeading from '../components/SectionHeading.jsx'
 import { useSiteImage, useSettings, useList } from '../context/ContentContext.jsx'
 import { photoAtWidth } from '../lib/api.js'
 
 export default function Testimonials() {
   const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const reduceMotion = useReducedMotion()
   const background = useSiteImage('testimonials')
-  // The faint background photo is only downloaded when the section is coming into view.
+  // The background photo is only downloaded when the section is coming into view.
   const sectionRef = useRef(null)
   const nearView = useInView(sectionRef, { once: true, margin: '600px 0px' })
-  const backgroundSrc = nearView ? photoAtWidth(background.src, 1200) : ''
+  const backgroundSrc = nearView ? photoAtWidth(background.src, 1600) : ''
   const { testimonialsSection } = useSettings()
   const testimonials = useList('testimonials')
   const count = testimonials.length
 
   useEffect(() => {
-    if (count < 2) return
-    const id = setInterval(() => setIndex((i) => (i + 1) % count), 5000)
+    if (count < 2 || paused || reduceMotion) return
+    const id = setInterval(() => setIndex((i) => (i + 1) % count), 7000)
     return () => clearInterval(id)
-  }, [count])
+  }, [count, paused, reduceMotion, index])
 
   if (!count) return null
   const active = index % count
-  const current = testimonials[active]
 
   return (
-    <section id="testimonials" ref={sectionRef} className="relative bg-ink2 section-padding overflow-hidden">
+    <section
+      id="testimonials"
+      ref={sectionRef}
+      className="bg-champagne bg-cover bg-center px-5 sm:px-8 py-16 sm:py-28"
+      style={{ backgroundImage: backgroundSrc ? `url("${backgroundSrc.replace(/"/g, '%22')}")` : undefined }}
+    >
       <div
-        className="absolute inset-0 opacity-15"
-        style={{
-          backgroundImage: backgroundSrc ? `url("${backgroundSrc.replace(/"/g, '%22')}")` : 'none',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-      <div className="absolute inset-0 bg-ink/85" />
+        className="mx-auto max-w-5xl bg-paper px-6 sm:px-16 py-14 sm:py-20 flex flex-col items-center text-center"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
+        <span aria-hidden className="monogram w-24 text-gold" />
+        <h2 className="caps mt-5 text-bronze">{testimonialsSection.title}</h2>
+        {testimonialsSection.description && <p className="mt-3">{testimonialsSection.description}</p>}
 
-      <div className="relative max-w-3xl mx-auto">
-        <SectionHeading {...testimonialsSection} />
-
-        <div className="relative h-[280px] sm:h-[260px]">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.6 }}
-              className="glass p-10 sm:p-12 flex flex-col items-center text-center gap-5 absolute inset-0"
-            >
-              <div className="flex gap-1 text-gold">
-                {Array.from({ length: current.rating }).map((_, i) => (
-                  <HiStar key={i} />
-                ))}
-              </div>
-              <p className="font-script italic text-xl sm:text-2xl text-ivory/85 leading-relaxed">
-                &ldquo;{current.quote}&rdquo;
-              </p>
-              <div className="mt-2">
-                <p className="text-ivory font-medium">{current.name}</p>
-                <p className="text-gold text-xs uppercase tracking-[0.2em] mt-1">{current.event}</p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <div className="flex justify-center gap-3 mt-8">
+        {/* All quotes share one grid cell, so the panel is as tall as the longest and never jumps. */}
+        <div className="grid mt-10 w-full">
           {testimonials.map((t, i) => (
-            <button
+            <figure
               key={t.id}
-              onClick={() => setIndex(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                i === active ? 'w-8 bg-gold' : 'w-3 bg-gold/30'
+              aria-hidden={i !== active}
+              className={`[grid-area:1/1] self-center flex flex-col items-center transition-opacity duration-500 ${
+                i === active ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
-              aria-label={`Go to testimonial ${i + 1}`}
-            />
+            >
+              <blockquote className="font-display text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.25] max-w-3xl text-balance">
+                &ldquo;{t.quote}&rdquo;
+              </blockquote>
+              <figcaption className="mt-7">
+                <span role="img" aria-label={`${t.rating} out of 5 stars`} className="flex justify-center gap-1 text-gold mb-3">
+                  {Array.from({ length: t.rating }).map((_, n) => (
+                    <HiStar key={n} aria-hidden />
+                  ))}
+                </span>
+                <span className="block font-script text-3xl">{t.name}</span>
+                <span className="block mt-1">{t.event}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
+
+        {count > 1 && (
+          <div className="flex justify-center mt-8">
+            {testimonials.map((t, i) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setIndex(i)}
+                className="group grid place-items-center w-11 h-11"
+                aria-label={`Show review from ${t.name}`}
+                aria-current={i === active}
+              >
+                <span className={`w-2.5 h-2.5 rounded-full border border-bronze transition-colors duration-200 ${i === active ? 'bg-bronze' : 'group-hover:bg-gold/40'}`} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

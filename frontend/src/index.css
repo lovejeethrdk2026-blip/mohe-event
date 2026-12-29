@@ -2,114 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* height of the fixed header */
+    scrollbar-width: none; /* no visible scrollbar for the page itself; it still scrolls normally */
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    @apply bg-paper text-umber font-sans text-[1.0625rem] leading-relaxed antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    @apply font-display font-normal;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    @apply bg-bronze text-paper;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
 }
 
-body {
-  font-family: 'Montserrat', sans-serif;
-  background-color: #0A0A0A;
-  overflow-x: hidden;
+@layer components {
+  .page-width {
+    @apply mx-auto w-full max-w-[90rem] px-5 sm:px-8;
+  }
+  .section-space {
+    padding-block: clamp(4.5rem, 9vw, 8.5rem);
+  }
+  .heading {
+    font-size: clamp(2.25rem, 4.6vw, 4rem);
+    line-height: 1.08;
+  }
+  /* Small capitals line used for navigation, buttons and section names. */
+  .caps {
+    @apply font-sans uppercase text-[0.8125rem] tracking-[0.08em];
+  }
+  .btn {
+    @apply caps inline-flex items-center justify-center px-9 py-4 bg-bronze text-paper transition-colors duration-200 hover:bg-umber;
+  }
+  .text-link {
+    @apply caps inline-block py-2 text-umber underline decoration-gold decoration-1 underline-offset-[6px] transition-colors duration-200 hover:text-bronze;
+  }
+  .field {
+    @apply w-full border border-gold/50 bg-paper px-4 py-3 text-umber transition-colors duration-200 hover:border-gold focus:border-bronze focus:outline focus:outline-1 focus:outline-bronze;
+  }
+
+  /* The monogram from the logo, in whatever text colour surrounds it.
+     It is the left 258 of the 771 x 180 header logo. */
+  .monogram {
+    display: block;
+    aspect-ratio: 258 / 180;
+    background-color: currentColor;
+    -webkit-mask: url('/brand/logo-horizontal.webp') left center / auto 100% no-repeat;
+    mask: url('/brand/logo-horizontal.webp') left center / auto 100% no-repeat;
+  }
 }
 
-/* The normal pointer is hidden only while the gold cursor is shown (LuxuryCursor.jsx). */
-html.luxury-cursor body {
-  cursor: none;
+/* The hero photo settles into place once, when the page opens. */
+.hero-settle {
+  animation: hero-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-::selection {
-  background: #D4AF37;
-  color: #0A0A0A;
-}
-
-/* No visible scrollbar for the page itself; it still scrolls normally. */
-html {
-  scrollbar-width: none;
-}
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none;
-}
-
-/* Scroll boxes inside the page (e.g. the message box) keep a slim gold scrollbar. */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #0A0A0A;
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #D4AF37, #8a6a1f);
-  border-radius: 10px;
-}
-
-h1, h2, h3, h4 {
-  font-family: 'Playfair Display', serif;
-}
-
-.font-script {
-  font-family: 'Cormorant Garamond', serif;
-}
-
-.text-gradient-gold {
-  background: linear-gradient(90deg, #B8860B, #F1D27A, #D4AF37, #F1D27A, #B8860B);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-shimmer {
-  background: linear-gradient(90deg, #D4AF37 0%, #F1D27A 25%, #D4AF37 50%, #F1D27A 75%, #D4AF37 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 4s linear infinite;
-}
-
-.glass {
-  background: rgba(10, 10, 10, 0.45);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 175, 55, 0.18);
-}
-
-.divider-gold {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
-}
-
-.section-padding {
-  padding: clamp(4rem, 8vw, 8rem) clamp(1.25rem, 6vw, 6rem);
-}
-
-.gold-ring {
-  outline: none;
-}
-.gold-ring:focus-visible {
-  outline: 2px solid #D4AF37;
-  outline-offset: 3px;
-}
-
-/* Loading screen: a band of light sweeping across the logo (see Loader.jsx). */
-.logo-shine {
-  filter: brightness(1.9) saturate(1.15);
-  mix-blend-mode: screen;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
-  mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
-  -webkit-mask-size: 300% 100%;
-  mask-size: 300% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: 90% 0;
-  mask-position: 90% 0;
-  animation: logo-shine 2.2s ease-in-out 0.8s infinite;
-}
-@keyframes logo-shine {
-  0% { -webkit-mask-position: 90% 0; mask-position: 90% 0; }
-  70%, 100% { -webkit-mask-position: 10% 0; mask-position: 10% 0; }
+@keyframes hero-settle {
+  from { transform: scale(1.06); }
+  to { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

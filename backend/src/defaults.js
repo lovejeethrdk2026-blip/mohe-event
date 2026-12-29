@@ -20,7 +20,7 @@ export const DEFAULT_SITE_IMAGES = {
   testimonials: {
     key: 'testimonials',
     label: 'Testimonials background',
-    description: 'Faint, darkened background texture behind the client testimonials. Any wide photo works.',
+    description: 'Background photo around the client testimonials panel. Use a wide photo.',
     src: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=1600&auto=format&fit=crop',
     alt: '',
   },

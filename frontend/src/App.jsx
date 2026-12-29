@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import Loader from './components/Loader.jsx'
-import LuxuryCursor from './components/LuxuryCursor.jsx'
 import Navbar from './components/Navbar.jsx'
 import Hero from './sections/Hero.jsx'
 import About from './sections/About.jsx'
@@ -50,9 +49,8 @@ export default function App() {
   return (
     <ContentProvider>
       {loading && <Loader onDone={() => setLoading(false)} />}
-      <LuxuryCursor />
       <Navbar />
-      <main className="bg-ink">
+      <main>
         <Hero />
         <About />
         <Services />

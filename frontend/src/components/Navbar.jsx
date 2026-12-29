@@ -1,103 +1,105 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { HiMenu, HiX } from 'react-icons/hi'
+import { HiOutlineMenuAlt4, HiX } from 'react-icons/hi'
 import { NAV_LINKS } from '../data/content.js'
 import { useSettings } from '../context/ContentContext.jsx'
 
+// On wide screens the logo already leads home and the button leads to the contact form.
+const BAR_LINKS = NAV_LINKS.filter((l) => l.href !== '#home' && l.href !== '#contact')
+
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { brand, contact } = useSettings()
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    // The menu only exists below 1280px: close it when the window grows past that.
+    const wide = window.matchMedia('(min-width: 1280px)')
+    const onWide = () => wide.matches && setOpen(false)
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    wide.addEventListener('change', onWide)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      wide.removeEventListener('change', onWide)
+    }
+  }, [open])
 
   return (
     <>
-      <motion.header
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-        className="fixed top-0 inset-x-0 z-50 py-6"
-      >
-        {/* Same look as at the top of the page, with no box or border. Once scrolled, a soft dark
-            fade behind it keeps the links readable over the page. */}
-        <div
-          aria-hidden
-          className={`absolute inset-x-0 top-0 -bottom-6 bg-gradient-to-b from-ink/90 via-ink/60 to-transparent pointer-events-none transition-opacity duration-500 ${
-            scrolled ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-        <nav className="relative flex items-center justify-between gap-6 px-6 sm:px-10 lg:px-12 xl:px-16">
-          <a href="#home" className="shrink-0 block" aria-label={`${brand.name} — home`} data-cursor-hover>
-            <img
-              src="/brand/logo-horizontal.webp"
-              alt={brand.name}
-              width="771"
-              height="180"
-              className="w-auto h-9 sm:h-10 lg:h-9 xl:h-11"
-            />
+      <header className="fixed top-0 inset-x-0 z-50 h-20 bg-paper">
+        <div className="h-full px-5 sm:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div>
+            <nav aria-label="Main" className="hidden xl:block">
+              <ul className="flex items-center gap-6">
+                {BAR_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      className="caps py-2 underline decoration-transparent decoration-1 underline-offset-[6px] transition-colors duration-200 hover:decoration-gold"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <button
+              type="button"
+              className="xl:hidden -ml-2 grid place-items-center w-11 h-11 text-2xl"
+              onClick={() => setOpen((o) => !o)}
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+            >
+              {open ? <HiX /> : <HiOutlineMenuAlt4 />}
+            </button>
+          </div>
+
+          <a href="#home" onClick={() => setOpen(false)} aria-label={`${brand.name}, back to top`}>
+            <img src="/brand/logo-horizontal.webp" alt={brand.name} width="771" height="180" className="h-9 sm:h-12 w-auto" />
           </a>
 
-          <ul className="hidden lg:flex items-center gap-6 xl:gap-10 font-sans text-xs uppercase tracking-[0.16em] xl:tracking-[0.2em]">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href} className="relative group">
-                <a href={link.href} className="text-ivory/85 hover:text-gold transition-colors" data-cursor-hover>
-                  {link.label}
-                </a>
-                <span className="absolute -bottom-2 left-0 w-0 h-px bg-gold group-hover:w-full transition-all duration-300" />
-              </li>
-            ))}
-          </ul>
-
-          {contact.phone ? (
-            <a
-              href="#contact"
-              className="hidden xl:inline-flex shrink-0 whitespace-nowrap border border-gold text-gold px-6 py-2 text-xs uppercase tracking-[0.2em] hover:bg-gold hover:text-ink transition-all duration-300"
-              data-cursor-hover
-            >
-              {contact.phone}
-            </a>
-          ) : (
-            <span className="hidden xl:block" />
-          )}
-
-          <button
-            className="lg:hidden text-gold text-2xl gold-ring"
-            onClick={() => setOpen((o) => !o)}
-            aria-label="Toggle menu"
+          <a
+            href="#contact"
+            onClick={() => setOpen(false)}
+            className="btn justify-self-end !px-4 !py-3 sm:!px-9 sm:!py-4"
           >
-            {open ? <HiX /> : <HiMenu />}
-          </button>
-        </nav>
-      </motion.header>
+            Enquire
+          </a>
+        </div>
+      </header>
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Main"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-ink/98 backdrop-blur-xl flex flex-col items-center justify-center gap-8 lg:hidden"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 top-20 bottom-0 z-40 bg-paper overflow-y-auto xl:hidden"
           >
-            {NAV_LINKS.map((link, i) => (
-              <motion.a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 * i }}
-                className="font-display text-3xl text-ivory hover:text-gold transition-colors"
-              >
-                {link.label}
-              </motion.a>
-            ))}
-          </motion.div>
+            <div className="page-width min-h-full flex flex-col justify-between gap-10 py-8">
+              <ul>
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href} className="border-b border-gold/40">
+                    <a href={link.href} onClick={() => setOpen(false)} className="block py-3 font-display text-3xl hover:text-bronze">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {contact.phone && (
+                <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="text-link self-start">
+                  Call {contact.phone}
+                </a>
+              )}
+            </div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </>

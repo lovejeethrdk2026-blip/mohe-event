@@ -1,38 +1,61 @@
+import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { HiMinus, HiPlus } from 'react-icons/hi'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { useSettings, useList } from '../context/ContentContext.jsx'
+
+function Step({ item, number, open, onToggle }) {
+  const id = `step-${number}`
+  return (
+    <li className="border-b border-gold/50">
+      <h3>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={id}
+          className="w-full flex items-baseline gap-5 py-6 text-left text-2xl sm:text-4xl transition-colors duration-200 hover:text-bronze"
+        >
+          <span className="text-bronze tabular-nums">{String(number).padStart(2, '0')}.</span>
+          <span className="grow">{item.title}</span>
+          <span aria-hidden className="self-center text-lg text-bronze">{open ? <HiMinus /> : <HiPlus />}</span>
+        </button>
+      </h3>
+      <motion.div
+        id={id}
+        initial={false}
+        animate={open ? { height: 'auto', opacity: 1, visibility: 'visible' } : { height: 0, opacity: 0, transitionEnd: { visibility: 'hidden' } }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="overflow-hidden"
+      >
+        <p className="max-w-xl pb-8 text-lg">{item.description}</p>
+      </motion.div>
+    </li>
+  )
+}
 
 export default function Process() {
   const { processSection } = useSettings()
   const steps = useList('process')
+  const [openIndex, setOpenIndex] = useState(0)
   if (!steps.length) return null
   return (
-    <section id="process" className="relative bg-ink section-padding">
-      <div className="max-w-4xl mx-auto">
+    <section id="process" className="page-width section-space grid lg:grid-cols-[2fr_3fr] gap-12 lg:gap-14 items-start">
+      <div className="lg:sticky lg:top-32">
         <SectionHeading {...processSection} />
-
-        <div className="relative pl-10 sm:pl-16">
-          <div className="absolute left-[7px] sm:left-[15px] top-2 bottom-2 w-px bg-gold/25" />
-
-          {steps.map((item, i) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.6, delay: i * 0.1 }}
-              className="relative pb-14 last:pb-0"
-            >
-              <span className="absolute -left-10 sm:-left-16 top-0 w-4 h-4 rounded-full bg-ink border-2 border-gold shadow-gold-sm" />
-              <span className="font-script italic text-gold text-sm tracking-widest">
-                Step {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-medium text-ivory mt-1 mb-2">{item.title}</h3>
-              <p className="text-ivory/60 leading-relaxed max-w-xl">{item.description}</p>
-            </motion.div>
-          ))}
-        </div>
+        <a href="#contact" className="text-link mt-6">Start with a consultation</a>
       </div>
+      <ol className="border-t border-gold/50">
+        {steps.map((item, i) => (
+          <Step
+            key={item.id}
+            item={item}
+            number={i + 1}
+            open={openIndex === i}
+            onToggle={() => setOpenIndex(openIndex === i ? null : i)}
+          />
+        ))}
+      </ol>
     </section>
   )
 }

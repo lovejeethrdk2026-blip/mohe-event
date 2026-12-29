@@ -18,7 +18,7 @@ export default function SocialLinks({ className = '' }) {
   const links = useList('socials').filter((s) => s.url && PLATFORMS[s.platform])
   if (!links.length) return null
   return (
-    <div className={`flex flex-wrap gap-4 text-gold text-lg ${className}`}>
+    <div className={`flex flex-wrap gap-2 text-xl ${className}`}>
       {links.map((s) => {
         const { icon: Icon, label } = PLATFORMS[s.platform]
         return (
@@ -29,8 +29,7 @@ export default function SocialLinks({ className = '' }) {
             rel="noopener noreferrer"
             aria-label={label}
             title={label}
-            className="hover:text-ivory transition-colors"
-            data-cursor-hover
+            className="grid place-items-center w-11 h-11 transition-opacity duration-200 hover:opacity-70"
           >
             <Icon />
           </a>
