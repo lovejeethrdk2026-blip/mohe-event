@@ -1,7 +1,7 @@
 // Base URL of the backend. Empty in development: Vite proxies /api and /uploads
 // to the backend (see vite.config.js). For production builds set VITE_API_URL,
-// e.g. VITE_API_URL=https://api.moheevents.com
-export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+// e.g. VITE_API_URL=https://api.moheevents.com (a trailing "/api" is accepted and ignored).
+export const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/(\/api)?\/*$/, '')
 
 /** Turn a stored image path ("/uploads/x.jpg") into a URL the browser can load. */
 export function resolveSrc(src) {

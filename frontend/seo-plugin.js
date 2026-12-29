@@ -17,8 +17,11 @@ const DEFAULT_CONTENT = {
   collections: DEFAULT_COLLECTIONS,
 }
 
+/** The backend's address without a trailing "/" or "/api", as in src/lib/api.js. */
+const backendBase = (url) => (url || '').trim().replace(/(\/api)?\/*$/, '')
+
 async function fetchContent(apiBase) {
-  const res = await fetch(`${apiBase.replace(/\/+$/, '')}/api/content`, { signal: AbortSignal.timeout(10000) })
+  const res = await fetch(`${backendBase(apiBase)}/api/content`, { signal: AbortSignal.timeout(10000) })
   if (!res.ok) throw new Error(`the backend answered ${res.status}`)
   return res.json()
 }
@@ -30,7 +33,8 @@ async function fetchContent(apiBase) {
  * @param {string} options.siteUrl     website address when the admin has not set one (SITE_URL, or Netlify's URL)
  * @param {string} options.devBackend  local backend used during development
  */
-export default function seoPlugin({ apiUrl = '', contentUrl = '', siteUrl = '', devBackend }) {
+export default function seoPlugin({ apiUrl: rawApiUrl = '', contentUrl = '', siteUrl = '', devBackend }) {
+  const apiUrl = backendBase(rawApiUrl)
   let isBuild = false
   let content = DEFAULT_CONTENT
   let devServer = null
