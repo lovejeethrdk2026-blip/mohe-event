@@ -30,7 +30,7 @@ export default function Navbar() {
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-50 h-20 bg-paper">
-        <div className="h-full px-5 sm:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div className="h-full px-5 sm:px-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
           <div>
             <nav aria-label="Main" className="hidden xl:block">
               <ul className="flex items-center gap-6">
@@ -59,14 +59,14 @@ export default function Navbar() {
           </div>
 
           <a href="#home" onClick={() => setOpen(false)} aria-label={`${brand.name}, back to top`}>
-            <img src="/brand/logo-horizontal.webp" alt={brand.name} width="771" height="180" className="h-9 sm:h-12 w-auto" />
+            <img src="/brand/logo-horizontal.webp" alt={brand.name} width="771" height="180" className="h-7 min-[360px]:h-9 sm:h-12 w-auto" />
           </a>
 
-          <a
-            href="#contact"
-            onClick={() => setOpen(false)}
-            className="btn justify-self-end !px-4 !py-3 sm:!px-9 sm:!py-4"
-          >
+          {/* Phones: a plain link, so the logo keeps the centre. Wider screens: the full button. */}
+          <a href="#contact" onClick={() => setOpen(false)} className="text-link justify-self-end !py-3 sm:hidden">
+            Enquire
+          </a>
+          <a href="#contact" onClick={() => setOpen(false)} className="btn justify-self-end !hidden sm:!inline-flex">
             Enquire
           </a>
         </div>
@@ -93,11 +93,16 @@ export default function Navbar() {
                   </li>
                 ))}
               </ul>
-              {contact.phone && (
-                <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="text-link self-start">
-                  Call {contact.phone}
+              <div className="flex flex-col items-center gap-3">
+                <a href="#contact" onClick={() => setOpen(false)} className="btn w-full">
+                  Enquire
                 </a>
-              )}
+                {contact.phone && (
+                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="text-link">
+                    Call {contact.phone}
+                  </a>
+                )}
+              </div>
             </div>
           </motion.nav>
         )}
