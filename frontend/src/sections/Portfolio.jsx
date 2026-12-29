@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { HiX, HiChevronLeft, HiChevronRight } from 'react-icons/hi'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { useGallery, useSettings } from '../context/ContentContext.jsx'
@@ -19,6 +19,7 @@ export default function Portfolio() {
   const [activeIndex, setActiveIndex] = useState(null)
   const [expanded, setExpanded] = useState(false)
   const sectionRef = useRef(null)
+  const reduceMotion = useReducedMotion()
   const visibleImages = expanded ? PORTFOLIO_IMAGES : PORTFOLIO_IMAGES.slice(0, INITIAL_COUNT)
   const active = activeIndex !== null ? PORTFOLIO_IMAGES[activeIndex] : null
 
@@ -73,14 +74,14 @@ export default function Portfolio() {
                 type="button"
                 onClick={() => setActiveIndex(i)}
                 aria-label={`Open photo: ${img.alt || i + 1}`}
-                className="block relative w-full h-full overflow-hidden bg-champagne"
+                className="group block relative w-full h-full overflow-hidden bg-champagne"
               >
                 <Photo
                   src={img.src}
                   alt={img.alt}
                   onError={() => setFailed((list) => [...list, img.src])}
                   sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 60vw"
-                  className="absolute inset-0 w-full h-full"
+                  className="absolute inset-0 w-full h-full transition-transform duration-1000 ease-out group-hover:scale-[1.07]"
                 />
               </button>
             </Tilt>
@@ -109,7 +110,11 @@ export default function Portfolio() {
             onClick={close}
             className="fixed inset-0 z-[150] bg-paper flex flex-col items-center justify-center gap-4 p-5 sm:p-8"
           >
-            <img
+            <motion.img
+              key={active.src}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.92, rotateY: 18, transformPerspective: 1200 }}
+              animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               src={active.src}
               alt={active.alt}
               onClick={(e) => e.stopPropagation()}

@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { HiMinus, HiPlus } from 'react-icons/hi'
+import Reveal from '../components/Reveal.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { useSettings, useList } from '../context/ContentContext.jsx'
 
 function Step({ item, number, open, onToggle }) {
   const id = `step-${number}`
   return (
-    <li className="border-b border-gold/50">
+    <Reveal as="li" className="gold-rule">
       <h3>
         <button
           type="button"
@@ -30,7 +31,7 @@ function Step({ item, number, open, onToggle }) {
       >
         <p className="max-w-xl pb-8 text-lg">{item.description}</p>
       </motion.div>
-    </li>
+    </Reveal>
   )
 }
 

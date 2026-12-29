@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
+import Petals from '../components/Petals.jsx'
+import Reveal, { Words, wordCount } from '../components/Reveal.jsx'
 import { useSiteImage, useSettings } from '../context/ContentContext.jsx'
 import { photoSrcSet } from '../lib/api.js'
 
@@ -112,6 +114,7 @@ export default function Hero({ opened, onReady }) {
         </div>
         {/* Keeps the seal readable on any photo, without darkening the rest of it */}
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-umber/80 to-transparent" />
+        <Petals running={opened} />
 
         <a href="#welcome" className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center text-center text-paper">
           <motion.span
@@ -128,15 +131,17 @@ export default function Hero({ opened, onReady }) {
 
       <div id="welcome" className="page-width section-space flex flex-col items-center text-center">
         {hero.eyebrow && <p className="caps text-bronze mb-6">{hero.eyebrow}</p>}
-        <h1 className="text-[clamp(2.5rem,6vw,5.25rem)] leading-[1.05] max-w-5xl">
-          {hero.title}
+        <Reveal as="h1" className="words text-[clamp(2.5rem,6vw,5.25rem)] leading-[1.05] max-w-5xl">
+          <Words>{hero.title}</Words>
           {hero.highlight && (
             <>
               {' '}
-              <span className="block font-script text-[1.35em] leading-[1.05] text-bronze">{hero.highlight}</span>
+              <span className="block font-script text-[1.35em] leading-[1.05] text-bronze">
+                <Words script start={wordCount(hero.title)}>{hero.highlight}</Words>
+              </span>
             </>
           )}
-        </h1>
+        </Reveal>
         {hero.subtitle && <p className="text-xl mt-6">{hero.subtitle}</p>}
         <div className="flex flex-col sm:flex-row items-center gap-x-10 gap-y-4 mt-10">
           {hero.primaryButton && <a href="#contact" className="btn">{hero.primaryButton}</a>}

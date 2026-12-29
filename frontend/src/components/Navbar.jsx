@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { HiOutlineMenuAlt4, HiX } from 'react-icons/hi'
 import { NAV_LINKS } from '../data/content.js'
 import { useSettings } from '../context/ContentContext.jsx'
@@ -9,6 +9,9 @@ const BAR_LINKS = NAV_LINKS.filter((l) => l.href !== '#home' && l.href !== '#con
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.001 })
   const { brand, contact } = useSettings()
 
   useEffect(() => {
@@ -70,6 +73,8 @@ export default function Navbar() {
             Enquire
           </a>
         </div>
+        {/* How far down the page the visitor is */}
+        <motion.div aria-hidden style={{ scaleX: progress }} className="absolute inset-x-0 bottom-0 h-0.5 bg-gold origin-left" />
       </header>
 
       <AnimatePresence>
@@ -85,12 +90,18 @@ export default function Navbar() {
           >
             <div className="page-width min-h-full flex flex-col justify-between gap-10 pt-8 pb-24">
               <ul>
-                {NAV_LINKS.map((link) => (
-                  <li key={link.href} className="border-b border-gold/40">
+                {NAV_LINKS.map((link, i) => (
+                  <motion.li
+                    key={link.href}
+                    initial={reduceMotion ? false : { opacity: 0, rotateX: -70, transformPerspective: 800 }}
+                    animate={{ opacity: 1, rotateX: 0 }}
+                    transition={{ duration: 0.5, delay: 0.05 * i, ease: [0.22, 1, 0.36, 1] }}
+                    className="border-b border-gold/40 origin-top"
+                  >
                     <a href={link.href} onClick={() => setOpen(false)} className="block py-3 font-display text-3xl hover:text-bronze">
                       {link.label}
                     </a>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
               <div className="flex flex-col items-center gap-3">

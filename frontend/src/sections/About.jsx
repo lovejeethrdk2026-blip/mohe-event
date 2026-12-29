@@ -1,6 +1,7 @@
 import { useCountUp } from '../hooks/useCountUp.js'
 import Depth from '../components/Depth.jsx'
 import Photo from '../components/Photo.jsx'
+import Reveal, { Words, wordCount } from '../components/Reveal.jsx'
 import { useSiteImage, useSettings, useList, useGallery } from '../context/ContentContext.jsx'
 
 function Stat({ value, suffix, label }) {
@@ -35,15 +36,17 @@ export default function About() {
 
         <div className="flex flex-col gap-7 lg:py-4">
           {about.eyebrow && <p className="caps text-bronze">{about.eyebrow}</p>}
-          <h2 className="heading whitespace-pre-line">
-            {about.title}
+          <Reveal as="h2" className="heading words whitespace-pre-line">
+            <Words>{about.title}</Words>
             {about.highlight && (
               <>
                 {' '}
-                <span className="font-script text-[1.3em] leading-none text-bronze">{about.highlight}</span>
+                <span className="font-script text-[1.3em] leading-none text-bronze">
+                  <Words script start={wordCount(about.title)}>{about.highlight}</Words>
+                </span>
               </>
             )}
-          </h2>
+          </Reveal>
           {second && (
             <Depth className="w-full lg:w-2/3">
               <Photo src={second.src} alt={second.alt} sizes="(min-width: 1024px) 32vw, 92vw" className="w-full aspect-[5/3]" />

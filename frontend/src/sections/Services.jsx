@@ -2,6 +2,7 @@ import SectionHeading from '../components/SectionHeading.jsx'
 import ServiceIcon from '../components/ServiceIcon.jsx'
 import Depth from '../components/Depth.jsx'
 import Photo from '../components/Photo.jsx'
+import Reveal from '../components/Reveal.jsx'
 import { useSettings, useList, useGallery } from '../context/ContentContext.jsx'
 
 export default function Services() {
@@ -32,14 +33,15 @@ export default function Services() {
           )}
           <ul className="border-t border-gold/50">
             {services.map((service) => (
-              <li
+              <Reveal
+                as="li"
                 key={service.id}
-                className="grid grid-cols-[2.5rem_1fr] md:grid-cols-[2.5rem_2fr_3fr] gap-x-5 gap-y-2 items-start py-7 border-b border-gold/50"
+                className="gold-rule draw-icon grid grid-cols-[2.5rem_1fr] md:grid-cols-[2.5rem_2fr_3fr] gap-x-5 gap-y-2 items-start py-7"
               >
                 <ServiceIcon name={service.icon} className="w-9 h-9 text-bronze" />
                 <h3 className="text-2xl leading-tight pt-0.5">{service.title}</h3>
                 <p className="col-start-2 md:col-start-3">{service.description}</p>
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>
