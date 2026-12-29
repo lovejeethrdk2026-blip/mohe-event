@@ -46,16 +46,17 @@ export default function Testimonials() {
           <h2 className="caps mt-5 text-bronze">{testimonialsSection.title}</h2>
           {testimonialsSection.description && <p className="mt-3">{testimonialsSection.description}</p>}
 
-          {/* All quotes share one grid cell, so the panel is as tall as the longest and never jumps. */}
+          {/* All quotes share one grid cell, so the panel is as tall as the longest and never jumps.
+              The old quote fades out completely before the new one turns in. */}
           <div className="grid mt-10 w-full">
             {testimonials.map((t, i) => (
               <figure
                 key={t.id}
                 aria-hidden={i !== active}
-                className={`[grid-area:1/1] self-center flex flex-col items-center transition duration-700 ease-out ${
+                className={`[grid-area:1/1] self-center flex flex-col items-center transition ${
                   i === active
-                    ? 'opacity-100 [transform:perspective(1000px)]'
-                    : 'opacity-0 pointer-events-none [transform:perspective(1000px)_rotateY(70deg)]'
+                    ? 'opacity-100 duration-700 delay-300 motion-reduce:delay-0 ease-out [transform:perspective(1000px)]'
+                    : 'opacity-0 duration-300 ease-in pointer-events-none [transform:perspective(1000px)_rotateY(70deg)]'
                 }`}
               >
                 <blockquote className="font-display text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.25] max-w-3xl text-balance">
