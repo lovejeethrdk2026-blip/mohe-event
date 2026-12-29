@@ -9,7 +9,7 @@ export default function Footer() {
   const services = useList('services')
 
   return (
-    <footer className="bg-bronze text-paper pt-16 pb-8 selection:bg-paper selection:text-umber">
+    <footer className="bg-bronze text-paper pt-16 pb-24 lg:pb-8 selection:bg-paper selection:text-umber">
       <div className="page-width grid sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr] gap-12">
         <div className="sm:col-span-2 lg:col-span-1 lg:order-2 flex flex-col items-center text-center">
           <span aria-hidden className="monogram w-32" />

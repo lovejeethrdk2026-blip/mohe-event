@@ -48,7 +48,7 @@ src/
 - **Brand details, services, testimonials, stats**: edit `src/data/content.js`.
 - **Colors / fonts**: edit `tailwind.config.js` (`paper`, `champagne`, `gold`, `bronze`, `umber` tokens), the shared styles in `src/index.css`, and the Google Fonts link in `index.html`.
 - **Images**: the hero, about, testimonials background and portfolio gallery are managed in the separate admin app (`../admin`, data served by `../backend`). See the root `README.md` for setup. `src/data/content.js` keeps fallback images used only when the backend can't be reached.
-- **Loader duration**: adjust `SHOW_FOR` in `src/components/Loader.jsx` (currently 1.6s + 0.6s fade).
+- **Loader duration**: adjust `MIN_HOLD`, `MAX_HOLD` and `OPEN_FOR` in `src/components/Loader.jsx`.
 
 ## Notes
 - Reduced-motion preferences are respected globally via `src/index.css`.

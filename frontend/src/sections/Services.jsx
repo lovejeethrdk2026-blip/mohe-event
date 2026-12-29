@@ -1,5 +1,6 @@
 import SectionHeading from '../components/SectionHeading.jsx'
 import ServiceIcon from '../components/ServiceIcon.jsx'
+import Depth from '../components/Depth.jsx'
 import Photo from '../components/Photo.jsx'
 import { useSettings, useList, useGallery } from '../context/ContentContext.jsx'
 
@@ -17,12 +18,16 @@ export default function Services() {
         <div className={`grid gap-10 lg:gap-14 mt-12 lg:mt-16 ${photo ? 'lg:grid-cols-[2fr_3fr]' : ''}`}>
           {photo && (
             <div>
-              <Photo
-                src={photo.src}
-                alt={photo.alt}
-                sizes="(min-width: 1024px) 38vw, 92vw"
-                className="w-full aspect-[4/3] lg:aspect-[3/4] lg:max-h-[calc(100svh-8rem)] lg:sticky lg:top-24"
-              />
+              <div className="lg:sticky lg:top-24">
+                <Depth>
+                  <Photo
+                    src={photo.src}
+                    alt={photo.alt}
+                    sizes="(min-width: 1024px) 38vw, 92vw"
+                    className="w-full aspect-[4/3] lg:aspect-[3/4] lg:max-h-[calc(100svh-8rem)]"
+                  />
+                </Depth>
+              </div>
             </div>
           )}
           <ul className="border-t border-gold/50">

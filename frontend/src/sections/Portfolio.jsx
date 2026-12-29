@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { HiX, HiChevronLeft, HiChevronRight } from 'react-icons/hi'
 import SectionHeading from '../components/SectionHeading.jsx'
 import { useGallery, useSettings } from '../context/ContentContext.jsx'
+import Depth from '../components/Depth.jsx'
+import Tilt from '../components/Tilt.jsx'
 import Photo from '../components/Photo.jsx'
 
 // Photos shown before the visitor clicks "View More".
@@ -60,23 +62,29 @@ export default function Portfolio() {
       {/* Rows that always fill the width, in the order set in the admin app. "Tall" photos get a narrower, upright frame. */}
       <div id="portfolio-grid" className="flex flex-wrap gap-3 sm:gap-4 mt-12 lg:mt-16">
         {visibleImages.map((img, i) => (
-          <button
+          <Depth
             key={img.id}
-            type="button"
-            onClick={() => setActiveIndex(i)}
-            aria-label={`Open photo: ${img.alt || i + 1}`}
-            className={`group relative h-56 sm:h-80 lg:h-[24rem] overflow-hidden bg-champagne ${
+            className={`h-56 sm:h-80 lg:h-[24rem] hover:z-10 ${
               img.tall ? 'grow-[2] basis-32 sm:basis-52' : 'grow-[3] basis-44 sm:basis-[19rem]'
             }`}
           >
-            <Photo
-              src={img.src}
-              alt={img.alt}
-              onError={() => setFailed((list) => [...list, img.src])}
-              sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 60vw"
-              className="absolute inset-0 w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-            />
-          </button>
+            <Tilt className="h-full">
+              <button
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                aria-label={`Open photo: ${img.alt || i + 1}`}
+                className="block relative w-full h-full overflow-hidden bg-champagne"
+              >
+                <Photo
+                  src={img.src}
+                  alt={img.alt}
+                  onError={() => setFailed((list) => [...list, img.src])}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 60vw"
+                  className="absolute inset-0 w-full h-full"
+                />
+              </button>
+            </Tilt>
+          </Depth>
         ))}
       </div>
 

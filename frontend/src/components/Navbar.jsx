@@ -83,7 +83,7 @@ export default function Navbar() {
             transition={{ duration: 0.2 }}
             className="fixed inset-x-0 top-20 bottom-0 z-40 bg-paper overflow-y-auto xl:hidden"
           >
-            <div className="page-width min-h-full flex flex-col justify-between gap-10 py-8">
+            <div className="page-width min-h-full flex flex-col justify-between gap-10 pt-8 pb-24">
               <ul>
                 {NAV_LINKS.map((link) => (
                   <li key={link.href} className="border-b border-gold/40">

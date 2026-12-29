@@ -1,4 +1,5 @@
 import { useCountUp } from '../hooks/useCountUp.js'
+import Depth from '../components/Depth.jsx'
 import Photo from '../components/Photo.jsx'
 import { useSiteImage, useSettings, useList, useGallery } from '../context/ContentContext.jsx'
 
@@ -24,11 +25,13 @@ export default function About() {
   return (
     <section id="about" className="page-width pb-[clamp(4.5rem,9vw,8.5rem)]">
       <div className="grid lg:grid-cols-2 gap-10 lg:gap-14">
-        <div className="aspect-[4/5] lg:aspect-auto lg:min-h-[46rem] relative bg-champagne">
-          {aboutImage.src && (
-            <Photo src={aboutImage.src} alt={aboutImage.alt} sizes="(min-width: 1024px) 48vw, 92vw" className="absolute inset-0 w-full h-full" />
-          )}
-        </div>
+        <Depth className="aspect-[4/5] lg:aspect-auto lg:min-h-[46rem]">
+          <div className="absolute inset-0 bg-champagne">
+            {aboutImage.src && (
+              <Photo src={aboutImage.src} alt={aboutImage.alt} sizes="(min-width: 1024px) 48vw, 92vw" className="w-full h-full" />
+            )}
+          </div>
+        </Depth>
 
         <div className="flex flex-col gap-7 lg:py-4">
           {about.eyebrow && <p className="caps text-bronze">{about.eyebrow}</p>}
@@ -42,7 +45,9 @@ export default function About() {
             )}
           </h2>
           {second && (
-            <Photo src={second.src} alt={second.alt} sizes="(min-width: 1024px) 32vw, 92vw" className="w-full lg:w-2/3 aspect-[5/3]" />
+            <Depth className="w-full lg:w-2/3">
+              <Photo src={second.src} alt={second.alt} sizes="(min-width: 1024px) 32vw, 92vw" className="w-full aspect-[5/3]" />
+            </Depth>
           )}
           {about.quote && <p className="font-display text-2xl leading-snug max-w-xl">{about.quote}</p>}
           {about.body && <p className="max-w-xl whitespace-pre-line">{about.body}</p>}

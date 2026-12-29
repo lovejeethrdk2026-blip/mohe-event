@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useInView, useReducedMotion } from 'framer-motion'
 import { HiStar } from 'react-icons/hi'
+import Depth from '../components/Depth.jsx'
 import { useSiteImage, useSettings, useList } from '../context/ContentContext.jsx'
 import { photoAtWidth } from '../lib/api.js'
 
@@ -33,60 +34,64 @@ export default function Testimonials() {
       className="bg-champagne bg-cover bg-center px-5 sm:px-8 py-16 sm:py-28"
       style={{ backgroundImage: backgroundSrc ? `url("${backgroundSrc.replace(/"/g, '%22')}")` : undefined }}
     >
-      <div
-        className="mx-auto max-w-5xl bg-paper px-6 sm:px-16 py-14 sm:py-20 flex flex-col items-center text-center"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
-      >
-        <span aria-hidden className="monogram w-24 text-gold" />
-        <h2 className="caps mt-5 text-bronze">{testimonialsSection.title}</h2>
-        {testimonialsSection.description && <p className="mt-3">{testimonialsSection.description}</p>}
+      <Depth className="mx-auto max-w-5xl">
+        <div
+          className="bg-paper px-6 sm:px-16 py-14 sm:py-20 flex flex-col items-center text-center"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          <span aria-hidden className="monogram w-24 text-gold" />
+          <h2 className="caps mt-5 text-bronze">{testimonialsSection.title}</h2>
+          {testimonialsSection.description && <p className="mt-3">{testimonialsSection.description}</p>}
 
-        {/* All quotes share one grid cell, so the panel is as tall as the longest and never jumps. */}
-        <div className="grid mt-10 w-full">
-          {testimonials.map((t, i) => (
-            <figure
-              key={t.id}
-              aria-hidden={i !== active}
-              className={`[grid-area:1/1] self-center flex flex-col items-center transition-opacity duration-500 ${
-                i === active ? 'opacity-100' : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              <blockquote className="font-display text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.25] max-w-3xl text-balance">
-                &ldquo;{t.quote}&rdquo;
-              </blockquote>
-              <figcaption className="mt-7">
-                <span role="img" aria-label={`${t.rating} out of 5 stars`} className="flex justify-center gap-1 text-gold mb-3">
-                  {Array.from({ length: t.rating }).map((_, n) => (
-                    <HiStar key={n} aria-hidden />
-                  ))}
-                </span>
-                <span className="block font-script text-3xl">{t.name}</span>
-                <span className="block mt-1">{t.event}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        {count > 1 && (
-          <div className="flex justify-center mt-8">
+          {/* All quotes share one grid cell, so the panel is as tall as the longest and never jumps. */}
+          <div className="grid mt-10 w-full">
             {testimonials.map((t, i) => (
-              <button
+              <figure
                 key={t.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                className="group grid place-items-center w-11 h-11"
-                aria-label={`Show review from ${t.name}`}
-                aria-current={i === active}
+                aria-hidden={i !== active}
+                className={`[grid-area:1/1] self-center flex flex-col items-center transition duration-700 ease-out ${
+                  i === active
+                    ? 'opacity-100 [transform:perspective(1000px)]'
+                    : 'opacity-0 pointer-events-none [transform:perspective(1000px)_rotateY(70deg)]'
+                }`}
               >
-                <span className={`w-2.5 h-2.5 rounded-full border border-bronze transition-colors duration-200 ${i === active ? 'bg-bronze' : 'group-hover:bg-gold/40'}`} />
-              </button>
+                <blockquote className="font-display text-[clamp(1.5rem,3.2vw,2.5rem)] leading-[1.25] max-w-3xl text-balance">
+                  &ldquo;{t.quote}&rdquo;
+                </blockquote>
+                <figcaption className="mt-7">
+                  <span role="img" aria-label={`${t.rating} out of 5 stars`} className="flex justify-center gap-1 text-gold mb-3">
+                    {Array.from({ length: t.rating }).map((_, n) => (
+                      <HiStar key={n} aria-hidden />
+                    ))}
+                  </span>
+                  <span className="block font-script text-3xl">{t.name}</span>
+                  <span className="block mt-1">{t.event}</span>
+                </figcaption>
+              </figure>
             ))}
           </div>
-        )}
-      </div>
+
+          {count > 1 && (
+            <div className="flex justify-center mt-8">
+              {testimonials.map((t, i) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  className="group grid place-items-center w-11 h-11"
+                  aria-label={`Show review from ${t.name}`}
+                  aria-current={i === active}
+                >
+                  <span className={`w-2.5 h-2.5 rounded-full border border-bronze transition-colors duration-200 ${i === active ? 'bg-bronze' : 'group-hover:bg-gold/40'}`} />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </Depth>
     </section>
   )
 }

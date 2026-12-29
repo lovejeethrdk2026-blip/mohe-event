@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { HiPhone, HiMail, HiLocationMarker, HiClock } from 'react-icons/hi'
 import SectionHeading from '../components/SectionHeading.jsx'
+import Depth from '../components/Depth.jsx'
 import Photo from '../components/Photo.jsx'
 import SocialLinks from '../components/SocialLinks.jsx'
 import { useSettings, useGallery, useList } from '../context/ContentContext.jsx'
@@ -72,9 +73,9 @@ export default function Contact() {
           />
         ) : (
           photo && (
-            <div className="relative aspect-[4/3] lg:aspect-auto lg:grow lg:min-h-[24rem] bg-champagne">
+            <Depth className="aspect-[4/3] lg:aspect-auto lg:grow lg:min-h-[24rem]">
               <Photo src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 38vw, 92vw" className="absolute inset-0 w-full h-full" />
-            </div>
+            </Depth>
           )
         )}
         <address className="not-italic flex flex-col gap-3">

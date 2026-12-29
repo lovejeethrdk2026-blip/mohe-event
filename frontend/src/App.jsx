@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import Loader from './components/Loader.jsx'
 import Navbar from './components/Navbar.jsx'
+import WhatsAppButton from './components/WhatsAppButton.jsx'
 import Hero from './sections/Hero.jsx'
 import About from './sections/About.jsx'
 import Services from './sections/Services.jsx'
@@ -30,6 +31,11 @@ function shouldPlayIntro() {
 
 export default function App() {
   const [loading, setLoading] = useState(shouldPlayIntro)
+  const [opened, setOpened] = useState(!loading) // the intro card has started to open
+  const [heroReady, setHeroReady] = useState(false)
+  const onOpen = useCallback(() => setOpened(true), [])
+  const onDone = useCallback(() => setLoading(false), [])
+  const onHeroReady = useCallback(() => setHeroReady(true), [])
   useScrollAnimations()
 
   // The plain logo splash from index.html is replaced by the app (or the intro) before the first paint.
@@ -48,10 +54,10 @@ export default function App() {
 
   return (
     <ContentProvider>
-      {loading && <Loader onDone={() => setLoading(false)} />}
+      {loading && <Loader ready={heroReady} onOpen={onOpen} onDone={onDone} />}
       <Navbar />
       <main>
-        <Hero />
+        <Hero opened={opened} onReady={onHeroReady} />
         <About />
         <Services />
         <Portfolio />
@@ -61,6 +67,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <WhatsAppButton />
     </ContentProvider>
   )
 }
