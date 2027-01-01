@@ -45,7 +45,8 @@ export default function Footer() {
       </div>
 
       <p className="page-width mt-14 text-center text-base">
-        &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.{brand.parent ? ` ${brand.parent}.` : ''}
+        &copy; {new Date().getFullYear()} {brand.name}. All rights reserved.{brand.parent ? ` ${brand.parent}.` : ''}{' '}
+        <a href="/privacy.html" className={LINK}>Privacy Policy</a>
       </p>
     </footer>
   )
