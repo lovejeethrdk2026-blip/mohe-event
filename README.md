@@ -168,6 +168,15 @@ new uploads. Each server keeps a local copy of every photo it has served in
 year: a photo's address changes whenever it is replaced. The Storage tab shows
 how much space photos use. A free Atlas cluster holds 512 MB in total.
 
+## Enquiry emails
+
+The contact form opens WhatsApp with the details filled in. The backend can also
+email each enquiry, so it arrives even if the visitor never presses send there.
+Set `RESEND_API_KEY` and `MAIL_TO` on the backend (see `backend/.env.example`).
+Until a domain is verified at Resend, `MAIL_TO` must be the Resend account's own
+email. Behind a proxy (Render), also set `TRUST_PROXY=1`, so the limit of 5
+enquiries per 10 minutes counts per visitor. Enquiries are not stored.
+
 ## Google Drive storage
 
 With Drive connected, every uploaded photo is saved in a Drive folder the app
@@ -198,6 +207,7 @@ The Google sign-in is stored encrypted (AES-256-GCM) with
 | Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
 | GET | `/api/content` | — | Site images, gallery, text (`settings`) and lists (`collections`) for the website |
+| POST | `/api/enquiries` | — | Email an enquiry from the contact form. Limited to 5 per 10 minutes per visitor |
 | POST | `/api/auth/login` | — | `{ password }` → `{ token }` |
 | GET | `/api/auth/me` | admin | Check a session |
 | PUT | `/api/site-images/:key` | admin | Multipart: `image` file or `url`, and/or `alt` |

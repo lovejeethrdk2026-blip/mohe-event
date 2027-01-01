@@ -50,4 +50,15 @@ export const api = {
     if (!res.ok) throw new Error(`Content request failed (${res.status})`)
     return res.json()
   },
+
+  /** Pass an enquiry on by email. Throws when the backend could not send it. */
+  async sendEnquiry(values) {
+    const res = await fetch(`${API_BASE}/api/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values),
+      keepalive: true, // finish sending even if the visitor moves on to WhatsApp
+    })
+    if (!res.ok) throw new Error(`Enquiry request failed (${res.status})`)
+  },
 }

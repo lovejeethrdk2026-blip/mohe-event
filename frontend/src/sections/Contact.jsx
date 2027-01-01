@@ -5,6 +5,7 @@ import Depth from '../components/Depth.jsx'
 import Photo from '../components/Photo.jsx'
 import SocialLinks from '../components/SocialLinks.jsx'
 import { useSettings, useGallery, useList } from '../context/ContentContext.jsx'
+import { api } from '../lib/api.js'
 import { enquiryNumber, whatsAppUrl } from '../lib/whatsapp.js'
 
 const telHref = (phone) => `tel:${phone.replace(/[^\d+]/g, '')}`
@@ -38,6 +39,7 @@ export default function Contact() {
   const [values, setValues] = useState({})
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
+  const [emailed, setEmailed] = useState(false)
   const enquiryUrl = whatsAppUrl(number, enquiryText(values, brand.name))
 
   const handleChange = (name, value) => {
@@ -56,6 +58,9 @@ export default function Contact() {
       // Opened directly in the click, so browsers don't treat it as an unwanted pop-up.
       window.open(enquiryUrl, '_blank', 'noopener')
       setSubmitted(true)
+      // Also sent by email. If that fails, WhatsApp is still the way to reach us.
+      setEmailed(false)
+      api.sendEnquiry(values).then(() => setEmailed(true), () => {})
     }
   }
 
@@ -112,7 +117,11 @@ export default function Contact() {
         {submitted ? (
           <div role="status" className="mt-10 bg-champagne p-8 sm:p-12">
             <h3 className="text-3xl mb-3">Thank you, {values.name}.</h3>
-            <p className="text-lg mb-3">Your enquiry is ready in WhatsApp. Press send there so it reaches us.</p>
+            <p className="text-lg mb-3">
+              {emailed
+                ? 'We have received your enquiry. You can also send it in WhatsApp to chat with us.'
+                : 'Your enquiry is ready in WhatsApp. Press send there so it reaches us.'}
+            </p>
             {contactSection.successMessage && (
               <p className="text-lg">
                 {contactSection.successMessage
@@ -163,7 +172,7 @@ export default function Contact() {
             </div>
             <div className="sm:col-span-2">
               <button type="submit" className="btn">{contactSection.submitLabel}</button>
-              <p className="mt-3">Opens WhatsApp with your details filled in.</p>
+              <p className="mt-3">Sends us your details and opens WhatsApp with them filled in.</p>
             </div>
           </form>
         )}

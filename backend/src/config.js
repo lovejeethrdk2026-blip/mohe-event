@@ -29,6 +29,15 @@ export const config = {
   // Static website hosting: ask for a rebuild after content changes (see lib/site-rebuild.js).
   siteRebuildHook: (process.env.SITE_REBUILD_HOOK || '').trim(),
   siteRebuildDelayMs: Math.max(10, Number(process.env.SITE_REBUILD_DELAY_SECONDS ?? 120) || 120) * 1000,
+  // Email notifications for website enquiries (see lib/mailer.js).
+  mail: {
+    apiKey: (process.env.RESEND_API_KEY || '').trim(),
+    to: (process.env.MAIL_TO || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+    from: (process.env.MAIL_FROM || '').trim() || 'Mohe Events Website <onboarding@resend.dev>',
+  },
   google: {
     clientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
     clientSecret: (process.env.GOOGLE_CLIENT_SECRET || '').trim(),
@@ -89,6 +98,9 @@ export function assertConfig() {
     for (const p of problems) console.error(`  - ${p}`)
     console.error('\nRun "npm run setup" to generate a .env file, or copy .env.example to .env and fill it in.\n')
     process.exit(1)
+  }
+  if (Boolean(config.mail.apiKey) !== Boolean(config.mail.to.length)) {
+    console.warn(`\nEnquiry emails are off: ${config.mail.apiKey ? 'MAIL_TO' : 'RESEND_API_KEY'} is not set.\n`)
   }
   if (driveSetup.anySet && !driveSetup.enabled) {
     console.warn('\nGoogle Drive storage is turned off because its settings are incomplete:')
