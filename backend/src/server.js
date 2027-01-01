@@ -11,9 +11,9 @@ import siteImageRoutes from './routes/siteImages.js'
 import galleryRoutes from './routes/gallery.js'
 import driveRoutes from './routes/drive.js'
 import enquiryRoutes from './routes/enquiries.js'
+import gmailRoutes from './routes/gmail.js'
 import siteContentRoutes from './routes/siteContent.js'
 import { serveMedia, servePhoto, serveUploadAtWidth } from './lib/uploads.js'
-import { mailEnabled } from './lib/mailer.js'
 import { websitePages } from './lib/website-page.js'
 
 assertConfig()
@@ -52,6 +52,7 @@ app.use('/api/site-images', siteImageRoutes)
 app.use('/api/gallery', galleryRoutes)
 app.use('/api/drive', driveRoutes)
 app.use('/api/enquiries', enquiryRoutes)
+app.use('/api/gmail', gmailRoutes)
 app.use('/api', siteContentRoutes)
 app.use('/api', notFound)
 
@@ -140,8 +141,7 @@ app.listen(config.port, () => {
   console.log(`Mohe Events API running on http://localhost:${config.port}`)
   console.log(`  content: ${storeLabel()}`)
   console.log(`  uploads: ${config.uploadDir}`)
-  console.log(`  enquiry emails: ${mailEnabled ? 'on' : 'off'}`)
-  console.log(`  google drive: ${driveSetup.enabled ? 'available (connect it in the admin Storage tab)' : 'off'}`)
+  console.log(`  google drive: ${driveSetup.enabled ? 'available (connect it in the admin Storage tab; Gmail in the Email tab)' : 'off'}`)
 })
 
 // Finish pending saves and close the database connection on shutdown.

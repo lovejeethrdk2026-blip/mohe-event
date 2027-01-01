@@ -77,6 +77,11 @@ export const api = {
   driveConnect: (token, returnTo) => request('/api/drive/connect', { method: 'POST', token, json: { returnTo } }),
   driveDisconnect: (token) => request('/api/drive/disconnect', { method: 'POST', token }),
 
+  gmailStatus: (token) => request('/api/gmail/status', { token }),
+  gmailConnect: (token, returnTo) => request('/api/gmail/connect', { method: 'POST', token, json: { returnTo } }),
+  gmailTest: (token) => request('/api/gmail/test', { method: 'POST', token }),
+  gmailDisconnect: (token) => request('/api/gmail/disconnect', { method: 'POST', token }),
+
   // Website text: settings groups and lists (see backend/src/content-schema.js)
   schema: (token) => request('/api/schema', { token }),
   saveSettings: (token, group, values) =>

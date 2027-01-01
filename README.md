@@ -171,11 +171,20 @@ how much space photos use. A free Atlas cluster holds 512 MB in total.
 ## Enquiry emails
 
 The contact form opens WhatsApp with the details filled in. The backend can also
-email each enquiry, so it arrives even if the visitor never presses send there.
-Set `RESEND_API_KEY` and `MAIL_TO` on the backend (see `backend/.env.example`).
-Until a domain is verified at Resend, `MAIL_TO` must be the Resend account's own
-email. Behind a proxy (Render), also set `TRUST_PROXY=1`, so the limit of 5
-enquiries per 10 minutes counts per visitor. Enquiries are not stored.
+email each enquiry through Gmail, so it arrives even if the visitor never presses
+send there. Enquiries are not stored.
+
+1. Set up the `GOOGLE_*` settings as for Google Drive (next section). The same
+   OAuth client and the same redirect address are used.
+2. In the same Google Cloud project, enable the **Gmail API**, and under
+   **Google Auth Platform -> Data Access** add the scope
+   `https://www.googleapis.com/auth/gmail.send`.
+3. In the admin app open **Email -> Connect Gmail**, then **Send test email**.
+
+Mail goes to the connected account, or to `MAIL_TO` when that is set. In
+"Testing" mode Google ends the connection after 7 days; publish the app to keep
+it. Behind a proxy (Render), set `TRUST_PROXY=1`, so the limit of 5 enquiries per
+10 minutes counts per visitor.
 
 ## Google Drive storage
 
@@ -222,6 +231,10 @@ The Google sign-in is stored encrypted (AES-256-GCM) with
 | POST | `/api/drive/connect` | admin | `{ returnTo }` → `{ url }` Google sign-in address |
 | GET | `/api/drive/callback` | — | Google redirects here after sign-in |
 | POST | `/api/drive/disconnect` | admin | Revoke and forget the Drive connection |
+| GET | `/api/gmail/status` | admin | Gmail connection used for enquiry emails |
+| POST | `/api/gmail/connect` | admin | `{ returnTo }` → `{ url }` Google sign-in address |
+| POST | `/api/gmail/test` | admin | Send a test email |
+| POST | `/api/gmail/disconnect` | admin | Forget the Gmail connection |
 | GET | `/media/:name` | — | A Drive-stored photo (cached). `?w=` gives a smaller copy |
 | GET | `/photos/:name` | — | A MongoDB-stored photo (cached). `?w=` gives a smaller copy |
 | GET | `/uploads/:name` | — | A photo stored on this server. `?w=` gives a smaller copy |

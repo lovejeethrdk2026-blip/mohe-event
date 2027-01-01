@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { HttpError } from '../lib/errors.js'
-import { mailEnabled, sendMail } from '../lib/mailer.js'
+import { isGmailConnected, sendMail } from '../lib/gmail.js'
 import { validateFields } from '../lib/validate.js'
 
 const router = Router()
@@ -34,7 +34,7 @@ function limitEnquiries(req, res, next) {
 // An enquiry from the website's contact form, passed on by email.
 router.post('/', limitEnquiries, async (req, res) => {
   const enquiry = validateFields(FIELDS, req.body)
-  if (!mailEnabled) throw new HttpError(503, 'Email is not set up on this server.')
+  if (!(await isGmailConnected())) throw new HttpError(503, 'Email is not set up on this server.')
   const lines = Object.entries(FIELDS).flatMap(([key, { label }]) => (enquiry[key] ? [`${label}: ${enquiry[key]}`] : []))
   try {
     await sendMail({

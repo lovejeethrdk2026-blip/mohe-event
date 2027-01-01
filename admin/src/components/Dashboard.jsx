@@ -3,6 +3,7 @@ import {
   HiOutlineCloud,
   HiOutlineDocumentText,
   HiOutlineExternalLink,
+  HiOutlineMail,
   HiOutlinePhone,
   HiOutlineLogout,
   HiOutlinePhotograph,
@@ -16,6 +17,7 @@ import { Button, Spinner } from './ui.jsx'
 import SiteImagesPanel from './SiteImagesPanel.jsx'
 import GalleryPanel from './GalleryPanel.jsx'
 import StoragePanel from './StoragePanel.jsx'
+import EmailPanel from './EmailPanel.jsx'
 import ContentPanel from './ContentPanel.jsx'
 
 const TABS = [
@@ -24,6 +26,7 @@ const TABS = [
   { id: 'text', label: 'Text & Captions', icon: HiOutlineDocumentText },
   { id: 'contact', label: 'Contact & Social', icon: HiOutlinePhone },
   { id: 'storage', label: 'Storage', icon: HiOutlineCloud },
+  { id: 'email', label: 'Email', icon: HiOutlineMail },
 ]
 
 // Result codes the backend adds (?drive=...) when Google sends the admin back here.
@@ -34,6 +37,14 @@ const DRIVE_RESULTS = {
   wrong_account: ['That is a different Google account from the one holding your photos.', 'error'],
   folder: ['The Google Drive folder could not be used. See the Storage tab.', 'error'],
   failed: ['Could not connect Google Drive. See the Storage tab for details.', 'error'],
+}
+
+// The same for a Gmail sign-in (?gmail=...).
+const GMAIL_RESULTS = {
+  connected: ['Gmail connected. Send a test email to check it.', 'success'],
+  denied: ['Google sign-in was cancelled.', 'error'],
+  scope: ['Permission to send email was not given. Connect again and tick the box for sending email.', 'error'],
+  failed: ['Could not connect Gmail. See the Email tab for details.', 'error'],
 }
 
 export default function Dashboard({ token, onSignOut }) {
@@ -67,12 +78,13 @@ export default function Dashboard({ token, onSignOut }) {
     load()
   }, [load])
 
-  // Show the outcome of a Google Drive sign-in, then tidy the address bar.
+  // Show the outcome of a Google sign-in, then tidy the address bar.
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    const result = params.get('drive')
+    const results = params.has('gmail') ? GMAIL_RESULTS : DRIVE_RESULTS
+    const result = params.get('gmail') || params.get('drive')
     if (!result) return
-    const [message, type] = DRIVE_RESULTS[result] || DRIVE_RESULTS.failed
+    const [message, type] = results[result] || results.failed
     notify(message, type)
     history.replaceState(null, '', location.pathname + location.hash)
   }, [notify])
@@ -177,6 +189,8 @@ export default function Dashboard({ token, onSignOut }) {
           <GalleryPanel gallery={content.gallery} setGallery={setGallery} call={call} />
         ) : tab === 'storage' ? (
           <StoragePanel call={call} />
+        ) : tab === 'email' ? (
+          <EmailPanel call={call} />
         ) : tab === 'text' || tab === 'contact' ? (
           <ContentPanel
             key={tab}

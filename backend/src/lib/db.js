@@ -29,7 +29,7 @@ function seed() {
 
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
-/** The parts of the data the public website shows (everything except the Drive connection). */
+/** The parts of the data the public website shows (everything except the Google connections). */
 const publicPart = (db) => JSON.stringify([db.siteImages, db.gallery, db.settings, db.collections])
 
 /**
@@ -50,6 +50,7 @@ function normalize(db) {
     changed = true
   }
   db.drive ??= null // Google Drive connection (never sent to the public website)
+  db.gmail ??= null // Gmail connection (never sent to the public website)
 
   for (const [group, defaults] of Object.entries(DEFAULT_SETTINGS)) {
     const saved = isObject(db.settings[group]) ? db.settings[group] : {}

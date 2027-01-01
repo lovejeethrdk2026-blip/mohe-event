@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { requireAdmin } from '../lib/auth.js'
 import { createAuthUrl, disconnectDrive, driveStatus, handleCallback } from '../lib/drive.js'
+import { handleGmailCallback, isGmailState } from '../lib/gmail.js'
 import { uploadDestination } from '../lib/uploads.js'
 import { mongoPhotosEnabled, mongoPhotoUsage } from '../lib/photos-mongo.js'
 
@@ -26,9 +27,9 @@ router.post('/connect', requireAdmin, (req, res) => {
   res.json({ url: createAuthUrl(req.body?.returnTo) })
 })
 
-// Google sends the browser back here after sign-in (GOOGLE_REDIRECT_URI).
+// Google sends the browser back here after sign-in (GOOGLE_REDIRECT_URI), for Drive and for Gmail.
 router.get('/callback', async (req, res) => {
-  const result = await handleCallback(req.query)
+  const result = await (isGmailState(req.query.state) ? handleGmailCallback : handleCallback)(req.query)
   res.set('Cache-Control', 'no-store')
   if (result.html) return res.status(400).type('html').send(result.html)
   res.redirect(303, result.url)

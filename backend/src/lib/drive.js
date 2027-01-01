@@ -9,14 +9,13 @@ import { promises as fs, createWriteStream, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { config, driveSetup } from '../config.js'
 import { read, mutate } from './db.js'
 import { HttpError } from './errors.js'
+import { AUTH_URL, EXPIRED_HTML, decrypt, encrypt, safeReturnTo, tokenRequest } from './google.js'
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
-const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
-const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 const REVOKE_URL = 'https://oauth2.googleapis.com/revoke'
 const API = 'https://www.googleapis.com/drive/v3'
 const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3'
@@ -31,46 +30,12 @@ mkdirSync(CACHE_DIR, { recursive: true })
 const NOT_CONNECTED = 'Google Drive is not connected. Connect it in the admin Storage tab.'
 const EXPIRED = 'The Google Drive connection has expired. Reconnect it in the admin Storage tab.'
 
-// ---------- encryption of the saved refresh token ----------
-
-const encKey = () => Buffer.from(config.google.encryptionKey, 'hex')
-
-function encrypt(text) {
-  const iv = randomBytes(12)
-  const cipher = createCipheriv('aes-256-gcm', encKey(), iv)
-  const data = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()])
-  return { iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data: data.toString('base64') }
-}
-
-function decrypt(box) {
-  const decipher = createDecipheriv('aes-256-gcm', encKey(), Buffer.from(box.iv, 'base64'))
-  decipher.setAuthTag(Buffer.from(box.tag, 'base64'))
-  return Buffer.concat([decipher.update(Buffer.from(box.data, 'base64')), decipher.final()]).toString('utf8')
-}
-
 // ---------- OAuth ----------
-
-async function tokenRequest(params) {
-  const res = await fetch(TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: config.google.clientId,
-      client_secret: config.google.clientSecret,
-      ...params,
-    }),
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    const err = new Error(data.error_description || data.error || `Google token request failed (${res.status}).`)
-    err.code = data.error
-    throw err
-  }
-  return data
-}
 
 async function revoke(token) {
   if (!token) return
+  // Google revokes everything this app may do for the account, which would end the Gmail connection too.
+  if ((await read()).gmail?.token) return
   await fetch(REVOKE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -150,22 +115,6 @@ async function googleJson(url, init, opts) {
 
 const pendingStates = new Map() // state -> { returnTo, expiresAt }
 
-function safeReturnTo(value) {
-  let u
-  try {
-    u = new URL(String(value || ''))
-  } catch {
-    throw new HttpError(400, 'Invalid admin address.')
-  }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new HttpError(400, 'Invalid admin address.')
-  const allowed = new Set([...config.corsOrigins, new URL(config.google.redirectUri).origin])
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)
-  if (!local && !allowed.has(u.origin)) {
-    throw new HttpError(400, `The admin address ${u.origin} is not allowed. Add it to CORS_ORIGIN on the backend.`)
-  }
-  return u.origin + u.pathname
-}
-
 export function createAuthUrl(returnTo) {
   if (!driveSetup.enabled) throw new HttpError(400, 'Google Drive is not set up on the server.')
   const now = Date.now()
@@ -216,13 +165,6 @@ async function resolveFolder(token, previousId) {
   )
   return { id: f.id, name: f.name }
 }
-
-const EXPIRED_HTML = `<!doctype html><meta charset="utf-8"><title>Link expired</title>
-<body style="font-family:system-ui,sans-serif;background:#0a0a0a;color:#fbf8f2;display:grid;place-items:center;min-height:100vh;margin:0">
-<div style="max-width:28rem;padding:2rem;border:1px solid #d4af3755;text-align:center">
-<h1 style="font-weight:500;color:#d4af37">Link expired</h1>
-<p>This Google sign-in link has expired or was already used. Go back to the admin app and click <b>Connect Google Drive</b> again.</p>
-</div></body>`
 
 /** Handle Google's redirect back. Returns { url } to redirect to, or { html } to show. */
 export async function handleCallback(query) {
